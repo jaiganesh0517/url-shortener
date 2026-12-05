@@ -29,24 +29,15 @@ public class RedirectController {
 		if ("favicon.ico".equals(shortCode)) {
 	        return ResponseEntity.notFound().build();
 	    }
+		// Check the limit first, so blocked requests are not counted as clicks.
+		// getRemoteAddr() is used because clients can fake X-Forwarded-For.
+		rateLimitService.checkRateLimit(httpRequest.getRemoteAddr());
+
 		String originalUrl = urlService.getOriginalUrl(shortCode);
-		
-		String clientIp = getClientIp(httpRequest);
-        rateLimitService.checkRateLimit(clientIp); 
-        
+
 		HttpHeaders headers = new HttpHeaders();
 		headers.add("Location", originalUrl);
 		
 		return new ResponseEntity<>(headers, HttpStatus.FOUND);
 	}
-	private String getClientIp(HttpServletRequest request) {
-        String ip = request.getHeader("X-Forwarded-For");
-        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-            ip = request.getRemoteAddr();
-        } else {
-            ip = ip.split(",")[0].trim();
-        }
-        return ip;
-    }
-	
 }

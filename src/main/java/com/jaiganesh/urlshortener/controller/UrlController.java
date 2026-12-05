@@ -23,15 +23,19 @@ import jakarta.validation.Valid;
 public class UrlController {
 
     private final UrlService urlService;
-  
+    private final RateLimitService rateLimitService;
 
-    public UrlController(UrlService urlService) {
+    public UrlController(UrlService urlService, RateLimitService rateLimitService) {
         this.urlService = urlService;
+        this.rateLimitService = rateLimitService;
     }
 
     @PostMapping("/shorten")
     public ResponseEntity<ShortenResponse> createShortUrl(
-            @Valid @RequestBody ShortenRequest request) {
+            @Valid @RequestBody ShortenRequest request,
+            HttpServletRequest httpRequest) {
+
+        rateLimitService.checkRateLimit(httpRequest.getRemoteAddr());
 
         ShortenResponse response = urlService.createShortUrl(request.getOriginalUrl());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

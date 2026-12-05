@@ -93,6 +93,7 @@ public class UrlService {
 				);
 	}
 	
+	@Transactional
 	public void increaseClickCount(String shortCode) {
 	    urlMappingRepository.incrementClickCount(shortCode);
 	}
